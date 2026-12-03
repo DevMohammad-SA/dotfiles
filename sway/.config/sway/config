@@ -22,8 +22,7 @@ set $right l
 set $term alacritty
 # Your preferred application launcher
 set $menu wofi --show drun
-# Your preferred web browser
-set $browser brave
+# Your preferred web browser (edit in local.conf)
 # Start your browser
 bindsym $mod+n exec $browser
 # Start Thunar
