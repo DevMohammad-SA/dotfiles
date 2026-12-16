@@ -1,0 +1,17 @@
+
+/* Warm Stone: neutral dark charcoal with warm alabaster & muted sand */
+@define-color crust     #0f0e0d;
+@define-color mantle    #161513;
+@define-color base      #1d1b19;
+@define-color surface0  #272421;
+@define-color surface1  #332f2b;
+@define-color surface2  #423d38;
+@define-color overlay0  #57514b;
+@define-color overlay1  #736c64;
+@define-color overlay2  #8f877d;
+@define-color subtext0  #aba398;
+@define-color subtext1  #c7bfb4;
+@define-color text      #e8e2d9;
+@define-color accent    #d4c5b2;
+@define-color warning   #c9a66b;
+@define-color critical  #bf6b63;

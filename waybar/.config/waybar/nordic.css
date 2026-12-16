@@ -1,0 +1,17 @@
+
+/* Nordic Slate: muted low-glare slate & frost palette */
+@define-color crust     #0d1015;
+@define-color mantle    #13171e;
+@define-color base      #191e27;
+@define-color surface0  #222834;
+@define-color surface1  #2c3443;
+@define-color surface2  #384254;
+@define-color overlay0  #4b566c;
+@define-color overlay1  #65728c;
+@define-color overlay2  #818fa8;
+@define-color subtext0  #9aa7be;
+@define-color subtext1  #b7c2d6;
+@define-color text      #dce3f0;
+@define-color accent    #88a9c3;
+@define-color warning   #c9a86a;
+@define-color critical  #bf6b73;
