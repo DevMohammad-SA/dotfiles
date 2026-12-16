@@ -17,29 +17,46 @@ cls() { # value warn crit
   fi
 }
 
+has_nvidia() {
+  command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1
+}
+
 case "$1" in
 gputemp)
   d=$(hwmon_dirs amdgpu | head -n1)
-  [ -n "$d" ] && [ -r "$d/temp1_input" ] || {
+  if [ -n "$d" ] && [ -r "$d/temp1_input" ]; then
+    t=$(($(cat "$d/temp1_input") / 1000))
+    out "󰔏 ${t}°" "GPU edge ${t}°C" "$(cls "$t" 80 95)"
+  elif has_nvidia; then
+    t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr -d ' ')
+    [ -n "$t" ] && out "󰔏 ${t}°" "GPU ${t}°C" "$(cls "$t" 80 95)" || hide
+  else
     hide
-    exit 0
-  }
-  t=$(($(cat "$d/temp1_input") / 1000))
-  out "󰔏 ${t}°" "GPU edge ${t}°C" "$(cls "$t" 80 95)"
+  fi
   ;;
 vram)
-  for c in /sys/class/drm/card*/device; do
-    [ -r "$c/mem_info_vram_used" ] && break
-    c=""
+  c=""
+  for dir in /sys/class/drm/card*/device; do
+    [ -r "$dir/mem_info_vram_used" ] && c="$dir" && break
   done
-  [ -n "$c" ] || {
+  if [ -n "$c" ]; then
+    used=$(cat "$c/mem_info_vram_used")
+    total=$(cat "$c/mem_info_vram_total")
+    pct=$((used * 100 / total))
+    out "󰍛 $((used / 1048576))M" "VRAM $((used / 1048576)) / $((total / 1048576)) MiB" "$(cls "$pct" 85 95)"
+  elif has_nvidia; then
+    read -r used total <<EOF
+$(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr ',' ' ')
+EOF
+    if [ -n "$total" ] && [ "$total" -gt 0 ]; then
+      pct=$((used * 100 / total))
+      out "󰍛 ${used}M" "VRAM ${used} / ${total} MiB" "$(cls "$pct" 85 95)"
+    else
+      hide
+    fi
+  else
     hide
-    exit 0
-  }
-  used=$(cat "$c/mem_info_vram_used")
-  total=$(cat "$c/mem_info_vram_total")
-  pct=$((used * 100 / total))
-  out "󰍛 $((used / 1048576))M" "VRAM $((used / 1048576)) / $((total / 1048576)) MiB" "$(cls "$pct" 85 95)"
+  fi
   ;;
 gpupower)
   d=$(hwmon_dirs amdgpu | head -n1)
@@ -47,20 +64,24 @@ gpupower)
   for n in power1_average power1_input; do
     [ -r "$d/$n" ] && f="$d/$n" && break
   done
-  [ -n "$f" ] || {
+  if [ -n "$f" ]; then
+    w=$(($(cat "$f") / 1000000))
+    out "󱐋 ${w}W" "GPU power ${w} W" ""
+  elif has_nvidia; then
+    w=$(nvidia-smi --query-gpu=power.draw --format=csv,noheader,nounits 2>/dev/null | head -n1 | cut -d. -f1 | tr -d ' ')
+    [ -n "$w" ] && out "󱐋 ${w}W" "GPU power ${w} W" "" || hide
+  else
     hide
-    exit 0
-  }
-  w=$(($(cat "$f") / 1000000))
-  out "󱐋 ${w}W" "GPU power ${w} W" ""
+  fi
   ;;
 nvme)
   max=0
   tip=""
-  for d in $(hwmon_dirs nvme); do
+  for d in $(hwmon_dirs nvme) $(hwmon_dirs drivetemp); do
+    [ -r "$d/temp1_input" ] || continue
     t=$(($(cat "$d/temp1_input") / 1000))
     [ "$t" -gt "$max" ] && max=$t
-    tip="${tip}$(basename "$d") ${t}°C\\n"
+    tip="${tip}$(cat "$d/name") ${t}°C\\n"
   done
   [ "$max" -gt 0 ] || {
     hide
