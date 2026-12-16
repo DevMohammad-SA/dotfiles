@@ -1,8 +1,5 @@
 [
   {
-    // Shared by the gaming PC (CachyOS, AMD GPU, no battery/backlight) and the
-    // ThinkPad T470 (Arch, BAT0 + BAT1, Intel iGPU). Hardware-specific modules
-    // hide themselves on the machine that lacks the hardware.
     "layer": "top",
     "name": "topbar",
     "position": "top",
@@ -48,7 +45,6 @@
         "default": "○"
       }
     },
-    // Only visible while a binding mode (e.g. resize) is active
     "sway/mode": {
       "format": "󰩨 {}",
       "tooltip": false
@@ -73,7 +69,6 @@
         "(.*) — Mozilla Firefox": "$1"
       }
     },
-    // Left click play/pause, middle previous, right next (waybar defaults)
     "mpris": {
       "format": "{player_icon} {dynamic}",
       "format-paused": "{status_icon} {dynamic}",
@@ -107,65 +102,7 @@
       "interval": 1,
       "signal": 9,
       "tooltip": true,
-      "on-click": "swaymsg input type:keyboard xkb_switch_layout next && pkill -RTMIN+9 -x waybar"
-    },
-    "cpu": {
-      "interval": 5,
-      "format": " {usage}%",
-      "states": {
-        "warning": 70,
-        "critical": 90
-      },
-      // Default tooltip lists per-core usage
-      "tooltip": true,
-      "on-click": "alacritty --class floating-tui -e btop"
-    },
-    // coretemp "Package id 0" exists on both machines (Intel CPUs)
-    "temperature": {
-      "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
-      "input-filename": "temp1_input",
-      "interval": 5,
-      "warning-threshold": 75,
-      "critical-threshold": 90,
-      "format": "{icon} {temperatureC}°",
-      "format-icons": [
-        "",
-        "",
-        ""
-      ],
-      "tooltip-format": "CPU package {temperatureC}°C",
-      "on-click": "alacritty --class floating-tui -e btop"
-    },
-    "memory": {
-      "interval": 5,
-      "format": " {percentage}%",
-      "states": {
-        "warning": 80,
-        "critical": 90
-      },
-      "tooltip": true,
-      "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB",
-      "on-click": "alacritty --class floating-tui -e btop"
-    },
-    "disk": {
-      "interval": 60,
-      "path": "/",
-      "format": "󰋊 {percentage_used}%",
-      "states": {
-        "warning": 85,
-        "critical": 95
-      },
-      "tooltip-format": "{path}  {used} used of {total}\n{free} free",
-      "on-click": "alacritty --class floating-tui -e sh -c 'df -h -x tmpfs -x devtmpfs -x efivarfs; printf \"\\nPress enter to close\"; read _'"
-    },
-    // Hidden on hardware without an amdgpu busy counter (T470)
-    "custom/gpu": {
-      "exec": "$HOME/.config/waybar/scripts/gpu.sh",
-      "format": "󰢮 {}",
-      "interval": 5,
-      "return-type": "json",
-      "tooltip": true,
-      "on-click": "alacritty --class floating-tui -e btop"
+      "on-click": "$HOME/.config/waybar/scripts/kblayout.sh next"
     },
     "custom/sep1": {
       "format": "│",
@@ -179,8 +116,6 @@
       "format": "│",
       "tooltip": false
     },
-    // With no "bat" set, waybar combines every battery (T470 BAT0 + BAT1) and
-    // follows hot-swaps of the external pack. Hidden on the desktop.
     "battery": {
       "format": "{icon} {capacity}%",
       "format-charging": "󰂄 {capacity}%",
@@ -203,14 +138,12 @@
       "tooltip-format": "{timeTo}\n{power:0.1f} W · health {health}%",
       "tooltip-format-full": "Fully charged · health {health}%"
     },
-    // Separate int/ext readout; only shown while both T470 batteries are present
     "custom/battery-split": {
       "exec": "$HOME/.config/waybar/scripts/battery-split.sh",
       "return-type": "json",
       "interval": 10,
       "tooltip": true
     },
-    // Backlight only exists on the T470; scroll adjusts it through logind
     "backlight": {
       "format": "{icon} {percent}%",
       "format-icons": [
@@ -221,7 +154,6 @@
       "scroll-step": 5,
       "tooltip": false
     },
-    // Click cycles power-saver / balanced / performance
     "power-profiles-daemon": {
       "format": "{icon}",
       "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
@@ -244,10 +176,9 @@
       "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr} via {gwaddr}\n󰇚 {bandwidthDownBytes}  󰕒 {bandwidthUpBytes}",
       "tooltip-format-disconnected": "Disconnected",
       "tooltip": true,
-      "on-click": "alacritty --class floating-tui -e nmtui",
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e nmtui'",
       "on-click-right": "nm-connection-editor"
     },
-    // Hidden when there is no Bluetooth controller (gaming PC)
     "bluetooth": {
       "format": "󰂯",
       "format-off": "󰂲",
@@ -259,10 +190,9 @@
       "tooltip-format-connected": "{controller_alias}\n\n{device_enumerate}",
       "tooltip-format-enumerate-connected": "{device_alias}",
       "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
-      "on-click": "alacritty --class floating-tui -e bluetoothctl",
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e bluetoothctl'",
       "on-click-right": "sh -c 'bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || bluetoothctl power on'"
     },
-    // Right click mutes output, middle click mutes the mic
     "pulseaudio": {
       "scroll-step": 5,
       "max-volume": 150,
@@ -285,7 +215,6 @@
       "tooltip": true,
       "tooltip-format": "{desc}\nOutput {volume}% · Mic {format_source}"
     },
-    // Left click toggles the long date; calendar: scroll = month, right click = year view
     "clock": {
       "format": "󰅐 {:%a %d %b, %I:%M %p}",
       "format-alt": "󰃭 {:%A %d %B %Y · week %V}",
@@ -310,7 +239,6 @@
         "on-scroll-down": "shift_down"
       }
     },
-    // Mako do-not-disturb: click toggles, right click restores, middle dismisses all
     "custom/notifications": {
       "exec": "$HOME/.config/waybar/scripts/notifications.sh",
       "return-type": "json",
@@ -324,7 +252,7 @@
     "custom/power": {
       "format": "⏻",
       "tooltip": false,
-      "on-click": "$HOME/.config/wofi/scripts/powermenu.sh"
+      "on-click": "[ -x \"$HOME/.config/wofi/scripts/powermenu.sh\" ] && \"$HOME/.config/wofi/scripts/powermenu.sh\" || wlogout"
     }
   },
   {
@@ -356,54 +284,51 @@
       "custom/sep#b3",
       "custom/hw#uptime"
     ],
-    // Copied unchanged from the top bar
     "cpu": {
       "interval": 5,
-      "format": " {usage}%",
+      "format": " {usage}%",
       "states": {
         "warning": 70,
         "critical": 90
       },
       "tooltip": true,
-      "on-click": "alacritty --class floating-tui -e btop"
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e btop'"
     },
     "cpu#freq": {
       "interval": 5,
       "format": "󰓅 {avg_frequency} GHz",
       "tooltip": false,
-      "on-click": "alacritty --class floating-tui -e btop"
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e btop'"
     },
     "cpu#load": {
       "interval": 5,
       "format": "󰊚 {load}",
       "tooltip": false,
-      "on-click": "alacritty --class floating-tui -e btop"
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e btop'"
     },
     "temperature": {
-      "hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
-      "input-filename": "temp1_input",
       "interval": 5,
       "warning-threshold": 75,
       "critical-threshold": 90,
       "format": "{icon} {temperatureC}°",
       "format-icons": [
-        "",
-        "",
-        ""
+        "",
+        "",
+        ""
       ],
-      "tooltip-format": "CPU package {temperatureC}°C",
-      "on-click": "alacritty --class floating-tui -e btop"
+      "tooltip-format": "CPU {temperatureC}°C",
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e btop'"
     },
     "memory": {
       "interval": 5,
-      "format": " {percentage}%",
+      "format": " {percentage}%",
       "states": {
         "warning": 80,
         "critical": 90
       },
       "tooltip": true,
       "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB\nSwap {swapUsed:0.1f} / {swapTotal:0.1f} GiB",
-      "on-click": "alacritty --class floating-tui -e btop"
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e btop'"
     },
     "disk": {
       "interval": 60,
@@ -414,17 +339,15 @@
         "critical": 95
       },
       "tooltip-format": "{path}  {used} used of {total}\n{free} free",
-      "on-click": "alacritty --class floating-tui -e sh -c 'df -h -x tmpfs -x devtmpfs -x efivarfs; printf \"\\nPress enter to close\"; read _'"
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e sh -c \"df -h -x tmpfs -x devtmpfs -x efivarfs; printf \\\"\\\\nPress enter to close\\\"; read _\"'"
     },
     "custom/gpu": {
       "exec": "$HOME/.config/waybar/scripts/gpu.sh",
-      "format": "󰢮 {}",
       "interval": 5,
       "return-type": "json",
       "tooltip": true,
-      "on-click": "alacritty --class floating-tui -e btop"
+      "on-click": "sh -c '${TERMINAL:-alacritty} --class floating-tui -e btop'"
     },
-    // New: one script, one argument per reading
     "custom/hw#nvme": {
       "exec": "$HOME/.config/waybar/scripts/hw.sh nvme",
       "return-type": "json",
