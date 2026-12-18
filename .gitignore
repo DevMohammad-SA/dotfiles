@@ -30,8 +30,8 @@
 **/.zshrc.local
 **/.zsh/cache/
 
-# Bash runtime files
-**/.bashrc.local
+# Local configs
+*.local
 
 # =====================================
 # Terminal Multiplexer
