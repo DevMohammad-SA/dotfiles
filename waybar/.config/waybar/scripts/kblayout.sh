@@ -14,7 +14,7 @@ fi
 
 layout=""
 if [ -n "$SWAYSOCK" ]; then
-  layout=$(swaymsg -t get_inputs | jq -r '[.[] | select(.type == "keyboard") | .xkb_active_layout_name][0] // empty')
+  layout=$(swaymsg -t get_inputs | jq -r '[.[] | select(.type == "keyboard" and (.xkb_active_layout_name // "") != "") | .xkb_active_layout_name][0] // empty')
 elif [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
   layout=$(hyprctl devices -j | jq -r '[.keyboards[] | select(.main == true) | .active_keymap][0] // empty')
 fi
